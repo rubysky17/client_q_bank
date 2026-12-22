@@ -16,8 +16,10 @@ import {
   useTabScrollInsets,
 } from '@/components/ui';
 
+import { CatalogFilters, NoMatchingExams } from './catalog-filters';
 import { ContinueCards } from './continue-cards';
 import { ExamCard } from './exam-card';
+import { type HomeFilters, toCatalogQuery } from './filters';
 import { HomeHeader } from './home-header';
 import { HomeSkeleton } from './home-skeleton';
 
@@ -27,6 +29,8 @@ export function HomeScreen() {
   const insets = useSafeAreaInsets();
   const { contentInsetAdjustmentBehavior, paddingTop } = useTabScrollInsets();
   const mutedColor = useThemeColor('muted');
+  const [filters, setFilters] = useState<HomeFilters>({});
+  const isFiltered = filters.series !== undefined || filters.bucket !== undefined;
   const {
     data: exams,
     error,
@@ -35,7 +39,7 @@ export function HomeScreen() {
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
-  } = useCatalog();
+  } = useCatalog(toCatalogQuery(filters));
   const { data: reportExams } = useReportExams();
   const avgByExam = new Map(reportExams?.map((r) => [r.examId, r.avgCorrectPercent]));
   // Separate flag so background refetches don't show the pull-to-refresh spinner.
@@ -104,8 +108,12 @@ export function HomeScreen() {
         );
       }}
       ItemSeparatorComponent={Gap}
-      ListHeaderComponent={HomeHeader}
-      ListEmptyComponent={EmptyView}
+      ListHeaderComponent={
+        <HomeHeader filters={<CatalogFilters filters={filters} onChange={setFilters} />} />
+      }
+      ListEmptyComponent={
+        isFiltered ? <NoMatchingExams onClear={() => setFilters({})} /> : EmptyView
+      }
       ListFooterComponent={isFetchingNextPage ? <Spinner className="my-6 self-center" /> : null}
       onEndReached={loadMore}
       onEndReachedThreshold={0.5}

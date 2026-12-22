@@ -64,7 +64,20 @@
     "goalTitle": "Today's goal",
     "goalProgress": "{{done}}/{{goal}} questions",
     "goalLeft": "{{count}} to go — keep it up!",
-    "goalDone": "Goal reached, well done!"
+    "goalDone": "Goal reached, well done!",
+    "filterSeries": "Exam set",
+    "filterLength": "Questions",
+    "filterAll": "All",
+    "filterCount": "{{label}} ({{count}})",
+    "bucket": {
+      "xs": "≤ 10 questions",
+      "s": "11–30 questions",
+      "m": "31–60 questions",
+      "l": "61–100 questions",
+      "xl": "Over 100 questions"
+    },
+    "noMatch": "No exams match these filters",
+    "clearFilters": "Clear filters"
   },
   "exam": {
     "title": "Exam details",
@@ -341,7 +354,14 @@
     "clear": "Clear filters",
     "subtitle": "Practice any question, with explanations",
     "eyebrow": "Practice mode",
-    "cardHint": "Check each answer right away and read the explanation."
+    "cardHint": "Check each answer right away and read the explanation.",
+    "all": "All",
+    "filterSeries": "Exam set",
+    "filterExam": "Exam",
+    "filterSection": "Section",
+    "filterDomain": "Domain",
+    "filterDifficulty": "Difficulty",
+    "otherExams": "Other exams"
   },
   "practice": {
     "title": "Practice",

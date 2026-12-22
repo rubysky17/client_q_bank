@@ -9,7 +9,8 @@ import { ContinueCards } from './continue-cards';
 import { DailyGoalCard } from './daily-goal-card';
 import { HomeStats } from './home-stats';
 
-export function HomeHeader() {
+/** `filters` sit under the "Exams" title (see `CatalogFilters`). */
+export function HomeHeader({ filters }: { filters?: React.ReactNode }) {
   const { t } = useTranslation();
   const { data: me, isPending } = useMe();
   const { push } = useRouter();
@@ -58,6 +59,7 @@ export function HomeHeader() {
       <View className="flex-row items-center justify-between pt-1">
         <Text type="h6">{t('home.title')}</Text>
       </View>
+      {filters}
     </View>
   );
 }

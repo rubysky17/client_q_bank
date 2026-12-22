@@ -9,6 +9,7 @@ export { BrandHero } from './brand-hero';
 export { EmptyView } from './empty-view';
 export { FeatureIcon } from './feature-icon';
 export { FilterPill } from './filter-pill';
+export { type FilterOption, type FilterOptionGroup, FilterSelect } from './filter-select';
 export { GradientButton } from './gradient-button';
 export { GradientGlow, GradientView, useBrandColors } from './gradient-view';
 export { IconButton } from './icon-button';

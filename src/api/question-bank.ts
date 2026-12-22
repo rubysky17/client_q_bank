@@ -47,6 +47,8 @@ const BankFacetsSchema = z.object({
     z.object({
       id: z.string(),
       title: z.string(),
+      /** Exam set ("PMP Full Test"); null = not in a set. */
+      series: z.string().nullable().default(null),
       questionCount: z.number(),
       sections: z.array(
         z.object({
@@ -64,6 +66,8 @@ const BankFacetsSchema = z.object({
 export type BankFacets = z.infer<typeof BankFacetsSchema>;
 
 export type BankFilters = {
+  /** Exam set: every exam in it (narrowed further by `examId`). */
+  series?: string;
   examId?: string;
   sectionId?: string;
   domainId?: string;

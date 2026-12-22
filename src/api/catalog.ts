@@ -1,5 +1,6 @@
 import {
   infiniteQueryOptions,
+  keepPreviousData,
   queryOptions,
   useInfiniteQuery,
   useMutation,
@@ -17,6 +18,8 @@ import { queryKeys } from './query-keys';
 export const CatalogExamSchema = z.object({
   id: z.string(),
   title: z.string(),
+  /** Exam set ("PMP Full Test"); null = not in a set. */
+  series: z.string().nullable().default(null),
   description: z.string().nullable(),
   /** null = untimed. */
   durationMinutes: z.number().nullable(),
@@ -49,7 +52,11 @@ export const CatalogExamDetailSchema = CatalogExamSchema.extend({
   breakdown: z
     .object({
       domains: z.array(
-        z.object({ domainId: z.string().nullable(), name: z.string(), questionCount: z.number() }),
+        z.object({
+          domainId: z.string().nullable(),
+          name: z.string(),
+          questionCount: z.number(),
+        }),
       ),
       difficulties: z.array(z.object({ difficulty: DifficultySchema, questionCount: z.number() })),
     })
@@ -62,20 +69,47 @@ export type CatalogExamDetail = z.infer<typeof CatalogExamDetailSchema>;
 
 const CatalogPageSchema = pageSchema(CatalogExamSchema);
 
-export const catalogQueryOptions = infiniteQueryOptions({
-  queryKey: queryKeys.catalog.list(),
-  queryFn: ({ pageParam, signal }) =>
-    api
-      .get('catalog/exams', { searchParams: { page: pageParam, limit: PAGE_SIZE }, signal })
-      .json(CatalogPageSchema),
-  initialPageParam: 1,
-  getNextPageParam: nextPage,
-});
+/** Server-side catalog filters (see `screens/home/filters.ts`); omitted keys = no filter. */
+export type CatalogQuery = {
+  series?: string;
+  minQuestions?: number;
+  maxQuestions?: number;
+};
 
-export function useCatalog() {
+export const catalogQueryOptions = (query: CatalogQuery = {}) =>
+  infiniteQueryOptions({
+    queryKey: queryKeys.catalog.list(query),
+    queryFn: ({ pageParam, signal }) =>
+      api
+        .get('catalog/exams', {
+          searchParams: { ...query, page: pageParam, limit: PAGE_SIZE },
+          signal,
+        })
+        .json(CatalogPageSchema),
+    initialPageParam: 1,
+    getNextPageParam: nextPage,
+  });
+
+export function useCatalog(query: CatalogQuery = {}) {
   return useInfiniteQuery({
-    ...catalogQueryOptions,
+    ...catalogQueryOptions(query),
     select: (data) => data.pages.flatMap((page) => page.items),
+    // Switching filters keeps the current list on screen until the new one arrives.
+    placeholderData: keepPreviousData,
+  });
+}
+
+/** What the catalog filters offer: exam sets and question counts, each with its number of exams. */
+export const CatalogFacetsSchema = z.object({
+  series: z.array(z.object({ name: z.string(), examCount: z.number() })),
+  questionCounts: z.array(z.object({ questionCount: z.number(), examCount: z.number() })),
+});
+export type CatalogFacets = z.infer<typeof CatalogFacetsSchema>;
+
+export function useCatalogFacets() {
+  return useQuery({
+    queryKey: queryKeys.catalog.facets(),
+    queryFn: ({ signal }) => api.get('catalog/exams/facets', { signal }).json(CatalogFacetsSchema),
   });
 }
 
@@ -110,8 +144,12 @@ export function useStartAttempt(examId: string) {
         .json(StartAttemptSchema),
     onSuccess: ({ resumed: _resumed, ...attempt }) => {
       queryClient.setQueryData(queryKeys.attempts.detail(attempt.id), attempt);
-      void queryClient.invalidateQueries({ queryKey: queryKeys.catalog.detail(examId) });
-      void queryClient.invalidateQueries({ queryKey: queryKeys.attempts.list() });
+      void queryClient.invalidateQueries({
+        queryKey: queryKeys.catalog.detail(examId),
+      });
+      void queryClient.invalidateQueries({
+        queryKey: queryKeys.attempts.list(),
+      });
     },
   });
 }

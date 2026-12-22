@@ -64,7 +64,20 @@
     "goalTitle": "Mục tiêu hôm nay",
     "goalProgress": "{{done}}/{{goal}} câu",
     "goalLeft": "Còn {{count}} câu nữa, cố lên!",
-    "goalDone": "Đã đạt mục tiêu, tuyệt vời!"
+    "goalDone": "Đã đạt mục tiêu, tuyệt vời!",
+    "filterSeries": "Bộ đề",
+    "filterLength": "Số câu",
+    "filterAll": "Tất cả",
+    "filterCount": "{{label}} ({{count}})",
+    "bucket": {
+      "xs": "≤ 10 câu",
+      "s": "11–30 câu",
+      "m": "31–60 câu",
+      "l": "61–100 câu",
+      "xl": "Trên 100 câu"
+    },
+    "noMatch": "Không có đề nào khớp bộ lọc",
+    "clearFilters": "Bỏ lọc"
   },
   "exam": {
     "title": "Chi tiết đề",
@@ -341,7 +354,14 @@
     "clear": "Xoá bộ lọc",
     "subtitle": "Luyện bất kỳ câu nào, kèm lời giải",
     "eyebrow": "Chế độ luyện tập",
-    "cardHint": "Kiểm tra ngay từng câu và đọc lời giải."
+    "cardHint": "Kiểm tra ngay từng câu và đọc lời giải.",
+    "all": "Tất cả",
+    "filterSeries": "Bộ đề",
+    "filterExam": "Đề",
+    "filterSection": "Phần",
+    "filterDomain": "Domain",
+    "filterDifficulty": "Độ khó",
+    "otherExams": "Đề khác"
   },
   "practice": {
     "title": "Luyện tập",

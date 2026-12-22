@@ -2,7 +2,7 @@ import { FlashList } from '@shopify/flash-list';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ScrollView, View } from 'react-native';
+import { View } from 'react-native';
 
 import type { Difficulty } from '@/api/attempts';
 import {
@@ -17,7 +17,7 @@ import { useCSSVariable } from 'uniwind';
 import {
   EmptyView,
   ErrorView,
-  FilterPill,
+  FilterSelect,
   GradientGlow,
   GradientView,
   LoadingView,
@@ -29,7 +29,7 @@ import {
 } from '@/components/ui';
 
 import { BankRow } from './bank-row';
-import { toParams } from './filters';
+import { examLabelInSeries, examsBySeries, toParams } from './filters';
 
 /** Every published question, filterable by exam, section, domain and difficulty. */
 export function BankScreen() {
@@ -123,71 +123,90 @@ type FilterBarProps = {
 
 function FilterBar({ facets, filters, onChange }: FilterBarProps) {
   const { t } = useTranslation();
+  const groups = examsBySeries(facets.exams);
   const exam = facets.exams.find((e) => e.id === filters.examId);
+  // With a set picked, the exam list shows only its exams (short labels); otherwise every exam by set.
+  const examGroups = groups
+    .filter((g) => !filters.series || g.series === filters.series)
+    .map((g) => ({
+      label: filters.series ? undefined : (g.series ?? t('bank.otherExams')),
+      options: g.exams.map((e) => ({
+        value: e.id,
+        label: filters.series ? examLabelInSeries(e.title, g.series) : e.title,
+      })),
+    }));
 
   return (
-    <View className="gap-2">
-      <ChipRow
-        options={facets.exams.map((e) => ({ value: e.id, label: e.title }))}
-        value={filters.examId}
-        allLabel={t('bank.allExams')}
-        // Sections belong to one exam: changing the exam resets the section.
-        onSelect={(examId) => onChange({ ...filters, examId, sectionId: undefined })}
-      />
-      {exam ? (
-        <ChipRow
-          options={exam.sections.map((s) => ({ value: s.id, label: s.title }))}
-          value={filters.sectionId}
-          allLabel={t('bank.allSections')}
-          onSelect={(sectionId) => onChange({ ...filters, sectionId })}
+    <View className="gap-3">
+      <View className="flex-row gap-3">
+        <FilterSelect
+          label={t('bank.filterSeries')}
+          value={filters.series}
+          allLabel={t('bank.all')}
+          groups={[
+            {
+              options: groups.flatMap((g) =>
+                g.series === null ? [] : [{ value: g.series, label: g.series }],
+              ),
+            },
+          ]}
+          // Sections belong to one exam: changing the set or the exam resets them.
+          onChange={(series) =>
+            onChange({ ...filters, series, examId: undefined, sectionId: undefined })
+          }
         />
-      ) : null}
-      <ChipRow
-        options={facets.domains.map((d) => ({ value: d.id, label: d.name }))}
-        value={filters.domainId}
-        allLabel={t('bank.allDomains')}
-        onSelect={(domainId) => onChange({ ...filters, domainId })}
-      />
-      <ChipRow
-        options={facets.difficulties.map((d) => ({
-          value: d.difficulty,
-          label: t(`difficulty.${d.difficulty}`),
-        }))}
-        value={filters.difficulty}
-        allLabel={t('bank.allDifficulties')}
-        onSelect={(difficulty) =>
-          onChange({ ...filters, difficulty: difficulty as Difficulty | undefined })
-        }
-      />
-    </View>
-  );
-}
-
-type ChipRowProps = {
-  options: { value: string; label: string }[];
-  value: string | undefined;
-  allLabel: string;
-  onSelect: (value: string | undefined) => void;
-};
-
-/** One filter: "All" plus one chip per value, scrolling sideways. */
-function ChipRow({ options, value, allLabel, onSelect }: ChipRowProps) {
-  const choices = [{ value: undefined, label: allLabel }, ...options];
-
-  return (
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerClassName="gap-2">
-      {choices.map((choice) => {
-        const isSelected = choice.value === value;
-        return (
-          <FilterPill
-            key={choice.value ?? 'all'}
-            label={choice.label}
-            isSelected={isSelected}
-            onPress={() => onSelect(choice.value)}
+        <FilterSelect
+          label={t('bank.filterExam')}
+          value={filters.examId}
+          allLabel={t('bank.all')}
+          groups={examGroups}
+          onChange={(examId) => {
+            const picked = facets.exams.find((e) => e.id === examId);
+            onChange({
+              ...filters,
+              // Picking an exam selects its set too, so the list narrows to its neighbours.
+              series: picked ? (picked.series ?? undefined) : filters.series,
+              examId,
+              sectionId: undefined,
+            });
+          }}
+        />
+      </View>
+      <View className="flex-row gap-3">
+        {exam && exam.sections.length > 1 ? (
+          <FilterSelect
+            label={t('bank.filterSection')}
+            value={filters.sectionId}
+            allLabel={t('bank.all')}
+            groups={[{ options: exam.sections.map((s) => ({ value: s.id, label: s.title })) }]}
+            onChange={(sectionId) => onChange({ ...filters, sectionId })}
           />
-        );
-      })}
-    </ScrollView>
+        ) : null}
+        <FilterSelect
+          label={t('bank.filterDomain')}
+          value={filters.domainId}
+          allLabel={t('bank.all')}
+          groups={[{ options: facets.domains.map((d) => ({ value: d.id, label: d.name })) }]}
+          onChange={(domainId) => onChange({ ...filters, domainId })}
+        />
+        <FilterSelect
+          label={t('bank.filterDifficulty')}
+          value={filters.difficulty}
+          allLabel={t('bank.all')}
+          groups={[
+            {
+              options: facets.difficulties.map((d) => ({
+                value: d.difficulty,
+                label: t(`difficulty.${d.difficulty}`),
+              })),
+            },
+          ]}
+          onChange={(difficulty) =>
+            onChange({ ...filters, difficulty: difficulty as Difficulty | undefined })
+          }
+        />
+      </View>
+    </View>
   );
 }
 

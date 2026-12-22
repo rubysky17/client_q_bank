@@ -8,7 +8,8 @@ export const queryKeys = {
   },
   catalog: {
     all: ['catalog'] as const,
-    list: () => [...queryKeys.catalog.all, 'list'] as const,
+    list: (query: object = {}) => [...queryKeys.catalog.all, 'list', query] as const,
+    facets: () => [...queryKeys.catalog.all, 'facets'] as const,
     detail: (examId: string) => [...queryKeys.catalog.all, 'detail', examId] as const,
   },
   bank: {
